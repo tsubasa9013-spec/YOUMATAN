@@ -12,7 +12,7 @@ export class Game{
     this.difficulty=1;this.ability=0;this.stage=0;this.score=0;this.graze=0;
     this.soundEnabled=true;this.lastTime=0;this.elapsed=0;this.menuPulse=0;
     this.player=null;this.playerShots=[];this.abilityShots=[];this.enemyBullets=[];this.enemies=[];this.effects=[];this.items=[];
-    this.boss=null;this.stageTime=0;this.spawnClock=0;this.wave=0;this.stageBanner=0;this.pauseSelection=0;
+    this.boss=null;this.stageTime=0;this.spawnClock=0;this.wave=0;this.stageBanner=0;this.pauseSelection=0;this.miniBossDone=false;this.midBossDone=false;
     this.save=this.loadSave();this.audio=null;this.frame=0;
     this.bindInput();this.updateSidePanel();
   }
@@ -65,13 +65,13 @@ export class Game{
     try{this.audio??=new (window.AudioContext||window.webkitAudioContext)();if(this.audio.state==='suspended')this.audio.resume();const o=this.audio.createOscillator(),g=this.audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.045,this.audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,this.audio.currentTime+duration);o.connect(g);g.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+duration);}catch{}
   }
   beginRun(){
-    this.score=0;this.graze=0;this.stage=0;this.lives=3;this.bombs=3;this.stageTime=0;this.spawnClock=0;this.wave=0;
+    this.score=0;this.graze=0;this.stage=0;this.lives=2;this.bombs=3;this.stageTime=0;this.spawnClock=0;this.wave=0;
     this.player={x:W/2,y:H-92,r:5,speed:260,invuln:2.2,shotClock:0,bombClock:0};
     this.playerShots=[];this.abilityShots=[];this.enemyBullets=[];this.enemies=[];this.effects=[];this.items=[];this.boss=null;
     this.state='playing';this.startStage(0);
   }
   startStage(index){
-    this.stage=index;this.stageTime=0;this.spawnClock=.7;this.wave=0;this.boss=null;
+    this.stage=index;this.stageTime=0;this.spawnClock=.7;this.wave=0;this.boss=null;this.miniBossDone=false;this.midBossDone=false;
     this.enemyBullets.length=0;this.enemies.length=0;this.items.length=0;
     this.stageBanner=2.8;this.player.invuln=Math.max(this.player.invuln,1.2);
     this.beep(260,.18,'triangle');
@@ -101,7 +101,9 @@ export class Game{
   updateSpawns(dt){
     if(this.boss)return;
     this.spawnClock-=dt;
-    if(this.stageTime>46){this.spawnBoss();return;}
+    if(this.stageTime>58){this.spawnBoss();return;}
+    if(this.stageTime>29&&!this.midBossDone){this.spawnIntermediateBoss('mid');return;}
+    if(this.stageTime>13&&[1,3,5].includes(this.stage)&&!this.miniBossDone){this.spawnIntermediateBoss('mini');return;}
     if(this.spawnClock<=0){
       this.wave++;
       const count=2+Math.min(4,Math.floor(this.stageTime/12));
@@ -117,8 +119,15 @@ export class Game{
     if(this.boss)return;
     this.enemies.length=0;this.enemyBullets.length=0;
     const st=STAGES[this.stage],hp=(this.stage===6?1250:760+this.stage*120)*this.diff.hp;
-    this.boss={x:W/2,y:130,targetY:130,hp,maxHp:hp,r:34,age:0,fire:1.1,phase:0,name:st.boss,color:st.color,move:0};
+    this.boss={kind:'final',x:W/2,y:130,targetY:130,hp,maxHp:hp,r:34,age:0,fire:1.1,phase:0,name:st.boss,color:st.color,move:0};
     this.stageBanner=3.5;this.beep(180,.35,'triangle');
+  }
+  spawnIntermediateBoss(kind){
+    if(kind==='mini')this.miniBossDone=true;else this.midBossDone=true;
+    const st=STAGES[this.stage],mini=kind==='mini';
+    const hp=(mini?230:430+this.stage*55)*this.diff.hp;
+    this.boss={kind,x:W/2,y:125,targetY:125,hp,maxHp:hp,r:mini?23:29,age:0,fire:.8,phase:0,name:mini?'小妖頭領':'中ボス・'+st.name,color:st.color,move:0};
+    this.stageBanner=2.2;this.beep(mini?340:220,.2,'triangle');
   }
   updatePlayerShots(dt){
     for(const a of this.playerShots){a.x+=a.vx*dt;a.y+=a.vy*dt;}
@@ -201,7 +210,9 @@ export class Game{
   }
   burst(x,y,color){for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,s=rand(30,150);this.effects.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:rand(2,4),life:rand(.2,.55),maxLife:.55,color});}}
   defeatBoss(){
-    const x=this.boss.x,y=this.boss.y;this.burst(x,y,'#fff0c7');this.burst(x-12,y,'#e9c98b');this.boss=null;this.enemyBullets.length=0;this.score+=5000*this.diff.score;
+    const x=this.boss.x,y=this.boss.y,kind=this.boss.kind;this.burst(x,y,'#fff0c7');this.burst(x-12,y,'#e9c98b');this.boss=null;this.enemyBullets.length=0;
+    if(kind!=='final'){this.score+=(kind==='mini'?1200:2600)*this.diff.score;this.stageBanner=1.8;this.spawnClock=.8;this.beep(700,.2,'triangle');return;}
+    this.score+=5000*this.diff.score;
     if(this.stage===6){this.finishRun(true);return;}
     if(this.stage===5){
       if(this.difficulty>=2||this.save.unlockedExtra){this.save.unlockedExtra=true;this.saveData();}
