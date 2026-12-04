@@ -77,26 +77,6 @@ export class Game{
     this.beep(260,.18,'triangle');
   }
   get diff(){return DIFFICULTIES[this.difficulty];}
-  update(dt){
-    const p=this.player;if(!p)return;
-    this.stageTime+=dt;this.stageBanner=Math.max(0,this.stageBanner-dt);
-    const focused=this.down('Shift');
-    const speed=p.speed*(focused?.48:1);
-    let dx=(this.down('ArrowRight','d')?1:0)-(this.down('ArrowLeft','a')?1:0);
-    let dy=(this.down('ArrowDown','s')?1:0)-(this.down('ArrowUp','w')?1:0);
-    if(dx&&dy){dx*=.7071;dy*=.7071;}
-    p.x=clamp(p.x+dx*speed*dt,22,W-22);p.y=clamp(p.y+dy*speed*dt,34,H-28);
-    p.invuln=Math.max(0,p.invuln-dt);
-    p.shotClock-=dt;
-    if(this.down('z',' ')){
-      if(p.shotClock<=0){this.firePlayer();p.shotClock=focused?.105:.14;}
-    }
-    if(this.down('x')&&p.bombClock<=0&&this.bombs>0)this.useBomb();
-    p.bombClock=Math.max(0,p.bombClock-dt);
-    this.updateSpawns(dt);this.updatePlayerShots(dt);this.updateAbilityShots(dt);this.updateEnemies(dt);this.updateEnemyBullets(dt);this.updateItems(dt);this.updateEffects(dt);
-    this.checkCollisions();
-    if(this.boss&&this.boss.hp<=0)this.defeatBoss();
-  }
   firePlayer(){
     const p=this.player;
     this.playerShots.push({x:p.x-8,y:p.y-16,vx:0,vy:-560,r:3,damage:1.0},{x:p.x+8,y:p.y-16,vx:0,vy:-560,r:3,damage:1.0});
