@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#090817">
+  <meta name="description" content="妖魔譚 - YOMATAN / Original vertical bullet-hell shooter">
+  <title>妖魔譚 - YOMATAN</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>妖魔譚 <small>YOMATAN</small></span></div>
+      <div class="top-actions"><span id="build-label">WEB EDITION</span><button id="sound-toggle" aria-label="音量切替">♪ SOUND: ON</button></div>
+    </header>
+    <section class="stage-wrap">
+      <div class="game-frame">
+        <canvas id="game" width="540" height="720" aria-label="妖魔譚ゲーム画面"></canvas>
+        <div class="screen-vignette"></div>
+      </div>
+      <aside class="side-panel">
+        <div class="panel-kicker">PILOT RECORD</div>
+        <div class="record-number" id="best-score">000000000</div>
+        <div class="record-caption">BEST SCORE</div>
+        <div class="panel-line"></div>
+        <div class="stat-row"><span>UNLOCKED</span><b id="unlock-label">STAGE 1–6</b></div>
+        <div class="stat-row"><span>LAST RUN</span><b id="last-result">—</b></div>
+        <div class="panel-line"></div>
+        <p class="side-note">静寂の向こうに、<br>まだ名もない妖がいる。</p>
+        <div class="side-version">YOMATAN / WEB 1.0</div>
+      </aside>
+    </section>
+    <footer class="footer"><span>ARROW / WASD MOVE</span><span>SHIFT FOCUS</span><span>Z SHOT</span><span>X BOMB</span><span>ESC PAUSE</span></footer>
+    <div id="touch-controls" aria-hidden="true">
+      <div class="touch-pad"><button data-key="ArrowLeft">◀</button><button data-key="ArrowUp">▲</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
+      <div class="touch-actions"><button data-key="Shift">FOCUS</button><button data-key="z">SHOT</button><button data-key="x">BOMB</button></div>
+    </div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
