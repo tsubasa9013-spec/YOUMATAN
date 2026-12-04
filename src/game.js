@@ -223,14 +223,17 @@ export class Game{
   defeatBoss(){
     const x=this.boss.x,y=this.boss.y;this.burst(x,y,'#fff0c7');this.burst(x-12,y,'#e9c98b');this.boss=null;this.enemyBullets.length=0;this.score+=5000*this.diff.score;
     if(this.stage===6){this.finishRun(true);return;}
-    if(this.stage===5&&this.difficulty>=2)this.save.unlockedExtra=true;
+    if(this.stage===5){
+      if(this.difficulty>=2||this.save.unlockedExtra){this.save.unlockedExtra=true;this.saveData();}
+      else{this.finishRun(true);return;}
+    }
     this.save.clears++;this.saveData();
     this.stageTime=-5;this.stageBanner=2.4;this.pendingNext=true;this.beep(880,.3,'triangle');
   }
   finishRun(clear){
     this.state=clear?'clear':'gameover';this.pendingNext=false;
     this.save.best=Math.max(this.save.best,this.score);this.save.last=clear?'CLEAR':'GAME OVER';
-    if(clear){this.save.unlockedExtra=true;this.save.clears++;}
+    if(clear){this.save.clears++;}
     this.save.records=[{score:this.score,difficulty:DIFFICULTIES[this.difficulty].name,stage:this.stage+1,date:new Date().toLocaleDateString('ja-JP')},...(this.save.records||[])].slice(0,8);
     this.saveData();this.beep(clear?990:90,.5,clear?'triangle':'sawtooth');
   }
