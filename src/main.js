@@ -9,8 +9,8 @@ soundButton.addEventListener('click', () => {
 });
 document.querySelectorAll('[data-key]').forEach(button => {
   const key = button.dataset.key;
-  const down = e => { e.preventDefault(); game.setVirtualKey(key, true); };
-  const up = e => { e.preventDefault(); game.setVirtualKey(key, false); };
+  const down = e => { e.preventDefault(); game.setVirtualKey(key, true); if (game.state !== 'playing') window.dispatchEvent(new KeyboardEvent('keydown', { key: key === 'z' ? 'z' : key, bubbles: true })); };
+  const up = e => { e.preventDefault(); game.setVirtualKey(key, false); if (game.state !== 'playing') window.dispatchEvent(new KeyboardEvent('keyup', { key: key === 'z' ? 'z' : key, bubbles: true })); };
   button.addEventListener('pointerdown', down);
   button.addEventListener('pointerup', up);
   button.addEventListener('pointercancel', up);
